@@ -105,6 +105,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             titleRes = R.string.pref_category_video_player
         }
         val videoPlayerOptions = listOf(
+            SelectionItem(VideoPlayerType.MPV_PLAYER, R.string.video_player_mpv, R.string.video_player_mpv_description),
             SelectionItem(VideoPlayerType.WEB_PLAYER, R.string.video_player_web, R.string.video_player_web_description),
             SelectionItem(
                 VideoPlayerType.EXO_PLAYER,
@@ -119,7 +120,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         )
         singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
             titleRes = R.string.pref_video_player_type_title
-            initialSelection = VideoPlayerType.EXO_PLAYER
+            initialSelection = VideoPlayerType.MPV_PLAYER
             defaultOnSelectionChange { selection ->
                 startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER

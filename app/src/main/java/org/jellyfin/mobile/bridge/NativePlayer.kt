@@ -21,14 +21,15 @@ class NativePlayer(
 ) {
 
     @JavascriptInterface
-    fun isEnabled() = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
+    fun isEnabled() = appPreferences.videoPlayerType.let { it == VideoPlayerType.EXO_PLAYER || it == VideoPlayerType.MPV_PLAYER }
 
     @JavascriptInterface
     fun loadPlayer(playOptionsRaw: String, preferencesRaw: String) {
         val playOptions = PlayOptions.fromJson(playOptionsRaw) ?: return
         val preferences = Json.decodeFromString<PlayerWebPreferences>(preferencesRaw)
 
-        activityEventHandler.emit(ActivityEvent.LaunchNativePlayer(playOptions, preferences))
+        val useMpv = appPreferences.videoPlayerType == VideoPlayerType.MPV_PLAYER
+        activityEventHandler.emit(ActivityEvent.LaunchNativePlayer(playOptions, preferences, useMpv))
     }
 
     @JavascriptInterface

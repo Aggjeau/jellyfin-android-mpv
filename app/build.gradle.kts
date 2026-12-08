@@ -37,6 +37,11 @@ android {
         versionCode = getVersionCode(versionName!!)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+
+        // libmpv ships ~28 MB of native code per ABI: only keep what the target devices need
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     signingConfigs {
@@ -85,6 +90,13 @@ android {
             dimension = "variant"
             buildConfigField("boolean", "IS_PROPRIETARY", "true")
             isDefault = true
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Shipped by both libmpv and libass-media
+            pickFirsts += "**/libc++_shared.so"
         }
     }
 
@@ -173,6 +185,7 @@ dependencies {
     proprietaryImplementation(libs.androidx.media3.cast)
     proprietaryImplementation(libs.bundles.playservices)
     implementation(libs.libass.media)
+    implementation(libs.libmpv)
 
     // Room
     implementation(libs.bundles.androidx.room)

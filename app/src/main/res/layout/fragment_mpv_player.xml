@@ -1,0 +1,631 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mpv_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:keepScreenOn="true">
+
+    <SurfaceView
+        android:id="@+id/mpv_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center" />
+
+    <!-- Double-tap seek feedback (left / right) -->
+    <LinearLayout
+        android:id="@+id/mpv_seek_feedback_left"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:alpha="0"
+        android:background="@drawable/mpv_seek_feedback_left"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="invisible">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_mpv_replay" />
+
+        <TextView
+            android:id="@+id/mpv_seek_feedback_left_text"
+            style="@style/MpvSeekFeedbackText"
+            tools:text="-10 s" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/mpv_seek_feedback_right"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:alpha="0"
+        android:background="@drawable/mpv_seek_feedback_right"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="invisible">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:scaleX="-1"
+            android:src="@drawable/ic_mpv_replay" />
+
+        <TextView
+            android:id="@+id/mpv_seek_feedback_right_text"
+            style="@style/MpvSeekFeedbackText"
+            tools:text="+10 s" />
+    </LinearLayout>
+
+    <!-- Controls: full-bleed bands + inset-padded content -->
+    <FrameLayout
+        android:id="@+id/mpv_controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#1F000000">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="128dp"
+            android:layout_gravity="top"
+            android:background="@drawable/mpv_scrim_top" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/mpv_scrim_bottom" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/mpv_controls_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Thumb columns: rewind / elapsed on the left, forward / remaining on the right -->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/mpv_guide_start"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.12" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/mpv_guide_end"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.88" />
+
+            <!-- Top bar -->
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/mpv_back"
+                style="@style/MpvIconButton"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="12dp"
+                android:contentDescription="@string/mpv_back"
+                android:src="@drawable/ic_mpv_back"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <LinearLayout
+                android:id="@+id/mpv_title_block"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="16dp"
+                android:orientation="vertical"
+                app:layout_constraintBottom_toBottomOf="@id/mpv_back"
+                app:layout_constraintEnd_toStartOf="@id/mpv_top_actions"
+                app:layout_constraintStart_toEndOf="@id/mpv_back"
+                app:layout_constraintTop_toTopOf="@id/mpv_back">
+
+                <TextView
+                    android:id="@+id/mpv_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:shadowColor="#80000000"
+                    android:shadowRadius="4"
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp"
+                    tools:text="Blue Box" />
+
+                <TextView
+                    android:id="@+id/mpv_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:shadowColor="#80000000"
+                    android:shadowRadius="4"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="S2:E9 · Episode name"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/mpv_top_actions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintBottom_toBottomOf="@id/mpv_back"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/mpv_back">
+
+                <!-- Next episode: icon only, left of "Épisodes" -->
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/mpv_next_episode"
+                    style="@style/MpvRoundButton"
+                    android:contentDescription="@string/mpv_next_episode"
+                    android:src="@drawable/ic_mpv_skip_next"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <LinearLayout
+                    android:id="@+id/mpv_episodes"
+                    style="@style/MpvPill"
+                    android:contentDescription="@string/mpv_episodes"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        style="@style/MpvPillIcon"
+                        android:src="@drawable/ic_mpv_list" />
+
+                    <TextView
+                        style="@style/MpvPillLabel"
+                        android:text="@string/mpv_episodes" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/mpv_tracks"
+                    style="@style/MpvPill"
+                    android:contentDescription="@string/mpv_audio_subtitles">
+
+                    <ImageView
+                        style="@style/MpvPillIcon"
+                        android:src="@drawable/ic_mpv_subtitles" />
+
+                    <TextView
+                        android:id="@+id/mpv_tracks_label"
+                        style="@style/MpvPillLabel"
+                        android:text="@string/mpv_tracks_audio"
+                        tools:text="VOSTFR" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/mpv_settings"
+                    style="@style/MpvRoundButton"
+                    android:contentDescription="@string/mpv_settings"
+                    android:src="@drawable/ic_mpv_settings" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/mpv_lock"
+                    style="@style/MpvRoundButton"
+                    android:contentDescription="@string/mpv_lock"
+                    android:src="@drawable/ic_mpv_lock_open" />
+            </LinearLayout>
+
+            <!-- Center: play / pause -->
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/mpv_play_pause"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:background="@drawable/mpv_circle_button_bg"
+                android:contentDescription="@string/mpv_play_pause"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_mpv_pause"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@android:color/white" />
+
+            <!-- Thumbs: rewind (left column) / forward (right column) -->
+            <FrameLayout
+                android:id="@+id/mpv_rewind"
+                style="@style/MpvSeekCircle"
+                android:contentDescription="@string/mpv_rewind"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/mpv_guide_start"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_mpv_replay" />
+
+                <TextView
+                    android:id="@+id/mpv_rewind_label"
+                    style="@style/MpvSeekIconLabel"
+                    tools:text="10" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/mpv_forward"
+                style="@style/MpvSeekCircle"
+                android:contentDescription="@string/mpv_forward"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/mpv_guide_end"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleX="-1"
+                    android:src="@drawable/ic_mpv_replay" />
+
+                <TextView
+                    android:id="@+id/mpv_forward_label"
+                    style="@style/MpvSeekIconLabel"
+                    tools:text="10" />
+            </FrameLayout>
+
+            <!-- Bottom: seek bar between the thumb columns, times in the columns -->
+            <org.jellyfin.mobile.player.mpv.MpvSeekBar
+                android:id="@+id/mpv_seekbar"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="20dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/mpv_guide_end"
+                app:layout_constraintStart_toEndOf="@id/mpv_guide_start" />
+
+            <TextView
+                android:id="@+id/mpv_position"
+                style="@style/MpvTimeText"
+                app:layout_constraintBottom_toBottomOf="@id/mpv_seekbar"
+                app:layout_constraintEnd_toStartOf="@id/mpv_guide_start"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/mpv_seekbar"
+                tools:text="12:41" />
+
+            <TextView
+                android:id="@+id/mpv_duration"
+                style="@style/MpvTimeText"
+                android:background="@drawable/mpv_bar_button_bg"
+                android:paddingStart="4dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="4dp"
+                app:layout_constraintBottom_toBottomOf="@id/mpv_seekbar"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/mpv_guide_end"
+                app:layout_constraintTop_toTopOf="@id/mpv_seekbar"
+                tools:text="-11:19" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+
+    <!-- Elements that stay visible independently of the controls (inset-padded) -->
+    <FrameLayout
+        android:id="@+id/mpv_floating"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ProgressBar
+            android:id="@+id/mpv_loading"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/jellyfin_accent" />
+
+        <TextView
+            android:id="@+id/mpv_osd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="88dp"
+            android:background="@drawable/mpv_pill_bg"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="20dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="10dp"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:text="Crop"
+            tools:visibility="visible" />
+
+        <!-- Brightness (left edge) -->
+        <LinearLayout
+            android:id="@+id/mpv_brightness_indicator"
+            style="@style/MpvEdgeIndicator"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="18dp"
+            android:contentDescription="@string/mpv_brightness">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mpv_sun" />
+
+            <FrameLayout
+                android:id="@+id/mpv_brightness_track"
+                android:layout_width="6dp"
+                android:layout_height="180dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/mpv_indicator_track">
+
+                <View
+                    android:id="@+id/mpv_brightness_fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_gravity="bottom"
+                    android:background="@drawable/mpv_indicator_fill" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Volume (right edge) -->
+        <LinearLayout
+            android:id="@+id/mpv_volume_indicator"
+            style="@style/MpvEdgeIndicator"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="18dp"
+            android:contentDescription="@string/mpv_volume">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mpv_volume" />
+
+            <FrameLayout
+                android:id="@+id/mpv_volume_track"
+                android:layout_width="6dp"
+                android:layout_height="180dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/mpv_indicator_track">
+
+                <View
+                    android:id="@+id/mpv_volume_fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_gravity="bottom"
+                    android:background="@drawable/mpv_indicator_fill" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Skip segment: thin rectangle with a white fill growing left to right (see MpvPlayerFragment) -->
+        <FrameLayout
+            android:id="@+id/mpv_skip_segment"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="32dp"
+            android:layout_marginBottom="124dp"
+            android:background="@drawable/mpv_skip_button_bg"
+            android:clickable="true"
+            android:clipToOutline="true"
+            android:elevation="0dp"
+            android:focusable="true"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <!-- ImageView (no intrinsic size) instead of View: a plain View measures to the full available width
+                 under wrap_content and would stretch the button across the screen -->
+            <ImageView
+                android:id="@+id/mpv_skip_fill"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#38FFFFFF"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:id="@+id/mpv_skip_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    tools:text="Passer l'intro" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_mpv_skip_next" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/mpv_unlock"
+            style="@style/MpvIconButton"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/mpv_circle_button_bg"
+            android:contentDescription="@string/mpv_unlock"
+            android:src="@drawable/ic_mpv_lock"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Episodes side sheet (right) -->
+    <FrameLayout
+        android:id="@+id/mpv_episodes_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/mpv_episodes_sheet"
+            android:layout_width="460dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:background="@drawable/mpv_episodes_sheet_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/mpv_episodes"
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/mpv_season_chip"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/mpv_chip_bg"
+                    android:drawableEnd="@drawable/ic_mpv_dropdown"
+                    android:drawablePadding="2dp"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="6dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    android:visibility="invisible"
+                    tools:text="Saison 2"
+                    tools:visibility="visible" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/mpv_episodes_close"
+                    style="@style/MpvIconButton"
+                    android:contentDescription="@string/mpv_close"
+                    android:src="@drawable/ic_mpv_close" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ScrollView
+                    android:id="@+id/mpv_episodes_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/mpv_episodes_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/mpv_episodes_empty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/mpv_episodes_empty"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Selection panel (audio & subtitles, settings, speed, decoder, zoom) -->
+    <FrameLayout
+        android:id="@+id/mpv_panel_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B3000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/mpv_panel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="32dp"
+            android:background="@drawable/mpv_panel_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:minWidth="420dp"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="28dp"
+                android:paddingEnd="12dp">
+
+                <TextView
+                    android:id="@+id/mpv_panel_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp"
+                    tools:text="Audio &amp; subtitles" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/mpv_panel_close"
+                    style="@style/MpvIconButton"
+                    android:contentDescription="@string/mpv_close"
+                    android:src="@drawable/ic_mpv_close" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/mpv_panel_columns"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

@@ -231,6 +231,38 @@ class DeviceProfileBuilder(
         musicStreamingTranscodingBitrate = Int.MAX_VALUE,
     )
 
+    /**
+     * Profile for the integrated mpv player: mpv (FFmpeg + MediaCodec) plays nearly every container, codec and
+     * subtitle format, so everything is direct played. Transcoding (HLS, h264) is only kept as a fallback, for
+     * example when the user limits the streaming bitrate.
+     */
+    fun getMpvProfile(): DeviceProfile = DeviceProfile(
+        name = MPV_PLAYER_PROFILE_NAME,
+        directPlayProfiles = listOf(
+            DirectPlayProfile(type = DlnaProfileType.VIDEO, container = ""),
+            DirectPlayProfile(type = DlnaProfileType.AUDIO, container = ""),
+        ),
+        transcodingProfiles = listOf(
+            TranscodingProfile(
+                type = DlnaProfileType.VIDEO,
+                container = "ts",
+                videoCodec = "h264,hevc",
+                audioCodec = "aac,mp3,ac3,eac3,opus,flac",
+                protocol = MediaStreamProtocol.HLS,
+                conditions = emptyList(),
+            ),
+        ),
+        containerProfiles = emptyList(),
+        codecProfiles = emptyList(),
+        subtitleProfiles = buildList {
+            MPV_SUBTITLES.mapTo(this) { format -> SubtitleProfile(format = format, method = SubtitleDeliveryMethod.EMBED) }
+            MPV_SUBTITLES.mapTo(this) { format -> SubtitleProfile(format = format, method = SubtitleDeliveryMethod.EXTERNAL) }
+        },
+        maxStreamingBitrate = Int.MAX_VALUE,
+        maxStaticBitrate = Int.MAX_VALUE,
+        musicStreamingTranscodingBitrate = Int.MAX_VALUE,
+    )
+
     fun getWebCodecCapabilitiesJson(): String = buildJsonObject {
         put("h264MaxLevel", CodecHelpers.getVideoLevel("h264", maxAvcRawLevel)?.toString() ?: DEFAULT_H264_MAX_LEVEL)
     }.toString()
@@ -333,6 +365,10 @@ class DeviceProfileBuilder(
         private val EXO_EMBEDDED_SUBTITLES = arrayOf("dvbsub", "pgssub", "srt", "subrip", "ttml")
         private val EXO_EXTERNAL_SUBTITLES = arrayOf("srt", "subrip", "ttml", "vtt", "webvtt")
         private val SUBTITLES_SSA = arrayOf("ssa", "ass")
+        private const val MPV_PLAYER_PROFILE_NAME = Constants.APP_INFO_NAME + " mpv Player"
+        private val MPV_SUBTITLES = arrayOf(
+            "ass", "ssa", "srt", "subrip", "vtt", "webvtt", "ttml", "pgssub", "pgs", "dvdsub", "dvbsub", "sub", "smi", "mov_text",
+        )
         private val EXTERNAL_PLAYER_SUBTITLES = arrayOf(
             "ass", "dvbsub", "pgssub", "srt", "srt", "ssa", "subrip", "subrip", "ttml", "ttml", "vtt", "webvtt",
         )

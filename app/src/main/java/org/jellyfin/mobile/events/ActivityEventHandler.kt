@@ -15,6 +15,7 @@ import org.jellyfin.mobile.MainActivity
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.bridge.JavascriptCallback
 import org.jellyfin.mobile.downloads.DownloadsFragment
+import org.jellyfin.mobile.player.mpv.MpvPlayerFragment
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.player.ui.PlayerFullscreenHelper
 import org.jellyfin.mobile.settings.SettingsFragment
@@ -64,7 +65,11 @@ class ActivityEventHandler(
                     putParcelable(Constants.EXTRA_MEDIA_PLAY_OPTIONS, event.playOptions)
                     putParcelable(Constants.EXTRA_WEB_PREFERENCES, event.preferences)
                 }
-                supportFragmentManager.addFragment<PlayerFragment>(args)
+                if (event.useMpv) {
+                    supportFragmentManager.addFragment<MpvPlayerFragment>(args)
+                } else {
+                    supportFragmentManager.addFragment<PlayerFragment>(args)
+                }
             }
             is ActivityEvent.OpenUrl -> {
                 try {
